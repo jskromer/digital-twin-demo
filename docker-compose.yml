@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # Main orchestrator service
+  orchestrator:
+    build: ./docker
+    container_name: dt_orchestrator
+    volumes:
+      # Mount project directories - visible in Finder
+      - ./data:/app/data
+      - ./orchestrator:/app/orchestrator
+      - ./models:/app/models
+      - ./audit:/app/audit
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENERGYPLUS_VERSION=25.1.0
+    working_dir: /app
+    command: python orchestrator/master.py
+    networks:
+      - dt_network
+
+  # EnergyPlus MCP service (connects to your existing MCP)
+  energyplus-mcp:
+    image: mcp/server-energyplus:latest
+    container_name: dt_energyplus
+    volumes:
+      - ./data/inputs:/workspace/inputs
+      - ./data/outputs:/workspace/outputs
+    networks:
+      - dt_network
+    # If your MCP needs specific config, add it here
+
+networks:
+  dt_network:
+    driver: bridge
+
+# Volume definitions for explicit control
+volumes:
+  data:
+  models:
+  audit:
